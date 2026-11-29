@@ -5,6 +5,11 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Erasure removes the account's API keys and roles, its contacts in both directions, its notifications, and the notifications other members received about it.
+- Data exports carry the account's contacts, notifications, API key names and roles (a new `account` contributor), and the profile columns in the `user` section (`export_user_attributes`).
+
 ## [0.14.9] - 2026-11-28
 
 ### Changed

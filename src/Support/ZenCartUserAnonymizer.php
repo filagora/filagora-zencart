@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Filagora\ZenCart\Support;
 
 use Filagora\Compliance\Contracts\UserAnonymizer;
+use Filagora\Core\Support\Tables;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -15,8 +16,8 @@ use Illuminate\Support\Str;
 /**
  * Who a Zen Cart site user is, replaced on erasure: the identity columns in
  * `filagora-zencart.anonymize.attributes` (columns the table lacks are skipped), an unusable
- * password, no roles or permissions, no two-factor, no avatar file, and no sessions or password
- * reset tokens left to log in with. Authored content stays, under the anonymous name.
+ * password, no roles or permissions, no two-factor, no avatar file, and no API keys, sessions or
+ * password reset tokens left to get in with. Authored content stays, under the anonymous name.
  */
 final class ZenCartUserAnonymizer implements UserAnonymizer
 {
@@ -33,6 +34,16 @@ final class ZenCartUserAnonymizer implements UserAnonymizer
 
             if ($email !== '' && Schema::hasTable('password_reset_tokens')) {
                 DB::table('password_reset_tokens')->where('email', $email)->delete();
+            }
+
+            // Taken straight from the tables: the host's user model may offer no way to do it.
+            foreach (['personal_access_tokens' => 'tokenable', 'model_has_roles' => 'model'] as $table => $morph) {
+                if (Schema::hasTable(Tables::name($table))) {
+                    DB::table(Tables::name($table))
+                        ->where("{$morph}_id", $user->getKey())
+                        ->whereIn("{$morph}_type", array_unique([$user->getMorphClass(), $user::class]))
+                        ->delete();
+                }
             }
 
             foreach (['syncRoles', 'syncPermissions'] as $method) {

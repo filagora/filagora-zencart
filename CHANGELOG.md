@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.14.10] - 2026-11-29
+
 ### Changed
 
 - Erasure removes the account's API keys and roles, its contacts in both directions, its notifications, and the notifications other members received about it.

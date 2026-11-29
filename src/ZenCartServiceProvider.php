@@ -66,6 +66,7 @@ use Filagora\ZenCart\Plugins\StampManifestPluginId;
 use Filagora\ZenCart\Plugins\ZcVersionCompatibility;
 use Filagora\ZenCart\Plugins\ZenCartApiFields;
 use Filagora\ZenCart\Plugins\ZenCartReleaseExtension;
+use Filagora\ZenCart\Privacy\AccountDataContributor;
 use Filagora\ZenCart\Privacy\OldForumDataContributor;
 use Filagora\ZenCart\Support\CmsNewsletterMedia;
 use Filagora\ZenCart\Support\EntitlementEmailSuppression;
@@ -150,6 +151,8 @@ class ZenCartServiceProvider extends ServiceProvider
         );
 
         $this->app->make(PrivacyContributorRegistry::class)->register(new OldForumDataContributor);
+        $this->app->make(PrivacyContributorRegistry::class)->register(new AccountDataContributor);
+        $this->exportProfileColumns();
 
         $this->joinNotifications();
         $this->joinPlugins();
@@ -323,6 +326,18 @@ class ZenCartServiceProvider extends ServiceProvider
         config(['filagora-memberships.reserved_entitlements' => array_values(array_unique(array_merge(
             (array) config('filagora-memberships.reserved_entitlements', []),
             (array) config('filagora-zencart.reserved_plan_entitlements', []),
+        )))]);
+    }
+
+    /**
+     * Added at boot, when the compliance package's own list is in place whichever provider
+     * registered first.
+     */
+    private function exportProfileColumns(): void
+    {
+        config(['filagora-compliance.exports.user_attributes' => array_values(array_unique(array_merge(
+            (array) config('filagora-compliance.exports.user_attributes', []),
+            (array) config('filagora-zencart.export_user_attributes', []),
         )))]);
     }
 

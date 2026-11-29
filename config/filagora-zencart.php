@@ -142,6 +142,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Export
+    |--------------------------------------------------------------------------
+    |
+    | Columns of the site's users table that a data export carries in its `user` section, added
+    | to `filagora-compliance.exports.user_attributes`.
+    |
+    */
+    'export_user_attributes' => [
+        'username', 'avatar_path', 'signature', 'biography', 'location', 'interests', 'occupation',
+        'user_title', 'timezone', 'last_seen_at', 'is_banned', 'ban_reason',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Plugins
     |--------------------------------------------------------------------------
     |

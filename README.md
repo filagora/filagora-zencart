@@ -108,9 +108,12 @@ The site's operator entitlement behind each ability the other packages define.
   unusable, clears roles, permissions and two-factor, and removes the avatar file, sessions and
   password reset tokens. It also registers a `PrivacyContributor` (`old_forum`) that puts an
   imported member's link to their old forum account, and that account's `vb_user` and
-  `vb_userfield` rows, into their export, and deletes them on erasure. The packages cover their
-  own tables; what only your application keeps (contacts, say) needs a contributor you register
-  with core.
+  `vb_userfield` rows, into their export, and deletes them on erasure. A second one (`account`)
+  exports the person's contacts, notifications and the names of their API keys and roles, and
+  on erasure removes contacts in both directions and their notifications, with those others got
+  about them. The anonymiser removes their API keys and roles, and the export's `user` section
+  carries the profile columns (`export_user_attributes`). The packages cover their own tables;
+  what only your application keeps needs a contributor you register with core.
 - **Extends the newsletters package** (`filagora/filagora-newsletters`): maps its one ability to
   `operator.newsletter.manage`, and binds `CmsNewsletterMedia` so the newsletter logo, image blocks
   and editors use the CMS media library. The six newsletter tables are the package's; this profile

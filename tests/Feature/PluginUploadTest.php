@@ -14,7 +14,6 @@ use Filagora\ZenCart\Enums\Encapsulated;
 use Filagora\ZenCart\Models\Plugin;
 use Filagora\ZenCart\Models\ZcVersion;
 use Filagora\ZenCart\Plugins\ManifestPluginId;
-use Filagora\ZenCart\Plugins\ZenCartReleaseExtension;
 use Filagora\ZenCart\Tests\Support\TestUser;
 use Filagora\ZenCart\Tests\Support\Zips;
 use Illuminate\Support\Facades\Storage;
@@ -198,14 +197,58 @@ it('counts a Zen Cart version chosen twice once', function () {
     expect($release->zcVersions)->toHaveCount(1);
 });
 
-it('does not give a plugin an install folder that another plugin took while it was being saved', function () {
-    $author = uploader();
-    $release = submitNew($author, uploadInput(['readme.txt' => 'x'], '1.0.0', ['encapsulated' => 'no']));
-    $plugin = Plugin::find($release->plugin_id);
-    Storage::disk('local')->put($release->zip_path, file_get_contents(Zips::path(Zips::encapsulated('contested'))));
-    Plugin::forceCreate(['name' => 'Taker', 'slug' => 'taker', 'plugin_type_id' => $plugin->plugin_type_id, 'status' => PluginStatus::ACTIVE, 'zip_root' => 'contested']);
+/** A release from someone who waits for review, of an archive that installs under `$root`. */
+function waitingUpload(string $root, string $name = 'Waiting')
+{
+    return submitNew(uploader(autoPublish: false), uploadInput(Zips::encapsulated($root), '1.0.0', ['encapsulated' => 'yes']), $name);
+}
 
-    app(ZenCartReleaseExtension::class)->created($plugin, $release, uploadInput(['readme.txt' => 'x'], '1.0.0', ['encapsulated' => 'yes']));
+function decide($release, ModerationAction $action = ModerationAction::APPROVE): void
+{
+    app(Moderation::class)->moderateRelease(grantKey(TestUser::make('Mo'.uniqid()), 'operator.plugin.moderate'), $release->plugin, $release, $action, 'Decided');
+}
 
-    expect($plugin->refresh()->zip_root)->toBeNull();
+it('gives a plugin its install folder only when a release of it goes live', function () {
+    $release = waitingUpload('later');
+
+    expect($release->plugin->zip_root)->toBeNull();
+
+    decide($release);
+
+    expect($release->plugin->refresh()->zip_root)->toBe('later');
+});
+
+it('leaves the install folder free when a release is rejected', function () {
+    $release = waitingUpload('refused');
+
+    decide($release, ModerationAction::REJECT_PERMANENTLY);
+
+    expect($release->plugin->refresh()->zip_root)->toBeNull()
+        ->and(submitNew(uploader(), uploadInput(Zips::encapsulated('refused'), '1.0.0', ['encapsulated' => 'yes']), 'Genuine')->plugin->zip_root)->toBe('refused');
+});
+
+it('gives the folder when staff set the release live from the list', function () {
+    $release = waitingUpload('listed');
+
+    $release->update(['status' => PluginStatus::ACTIVE]);
+
+    expect($release->plugin->refresh()->zip_root)->toBe('listed');
+});
+
+it('does not let a plugin that is waiting or rejected hold a folder against others', function (PluginStatus $status) {
+    $release = submitNew(uploader(), uploadInput(['readme.txt' => 'x']), 'First');
+    $stale = Plugin::forceCreate(['name' => 'Stale', 'slug' => 'stale', 'plugin_type_id' => $release->plugin->plugin_type_id, 'status' => $status, 'zip_root' => 'held']);
+
+    $taken = submitNew(uploader(), uploadInput(Zips::encapsulated('held'), '1.0.0', ['encapsulated' => 'yes']), 'Genuine');
+
+    expect($taken->plugin->zip_root)->toBe('held')->and($stale->refresh()->zip_root)->toBeNull();
+})->with([PluginStatus::MODERATED, PluginStatus::REJECTED_FINAL]);
+
+it('does not give a plugin an install folder that another live plugin took while it waited', function () {
+    $release = waitingUpload('contested');
+    Plugin::forceCreate(['name' => 'Taker', 'slug' => 'taker', 'plugin_type_id' => $release->plugin->plugin_type_id, 'status' => PluginStatus::ACTIVE, 'zip_root' => 'contested']);
+
+    decide($release);
+
+    expect($release->plugin->refresh()->zip_root)->toBeNull();
 });

@@ -10,12 +10,10 @@ use Filagora\Plugins\Exceptions\ReleaseRefused;
 use Filagora\Plugins\Models\Plugin;
 use Filagora\Plugins\Models\PluginRelease;
 use Filagora\Plugins\Release\ReleaseInput;
-use Filagora\Plugins\Support\Models;
 use Filagora\Plugins\Support\PluginVersion;
 use Filagora\ZenCart\CacheSync\PushVersioncheckCache;
 use Filagora\ZenCart\Enums\Encapsulated;
 use Filagora\ZenCart\Models\ZcVersion;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * What a Zen Cart plugin upload adds. The submitter says whether the archive is encapsulated and
@@ -26,7 +24,7 @@ use Illuminate\Support\Facades\Storage;
  */
 final class ZenCartReleaseExtension implements ReleaseExtension
 {
-    public function __construct(private readonly ZipInspector $zip) {}
+    public function __construct(private readonly ZipInspector $zip, private readonly InstallFolders $folders) {}
 
     public function prepare(?Plugin $plugin, ReleaseInput $input, string $canonicalVersion): array
     {
@@ -50,7 +48,7 @@ final class ZenCartReleaseExtension implements ReleaseExtension
             throw $this->refuse('Encapsulated releases of this plugin must keep the existing install folder "'.$existing.'".');
         }
 
-        if ($this->claimedByAnother($plugin, $root)) {
+        if ($this->folders->claimedByAnother($plugin, $root)) {
             throw $this->refuse('The install folder "'.$root.'" is already used by another plugin.');
         }
 
@@ -74,36 +72,6 @@ final class ZenCartReleaseExtension implements ReleaseExtension
             // may have read it without them.
             PushVersioncheckCache::queueFor($plugin);
         }
-
-        if ($this->encapsulated($input) === Encapsulated::YES && $this->zip->normalizeRoot($plugin->getAttribute('zip_root')) === null) {
-            $this->adoptRoot($plugin, $release);
-        }
-    }
-
-    private function adoptRoot(Plugin $plugin, PluginRelease $release): void
-    {
-        $disk = Storage::disk((string) config('filagora-plugins.storage.disk'));
-
-        if (! $disk->exists($release->zip_path)) {
-            return;
-        }
-
-        $root = $this->zip->inspect($disk->path($release->zip_path))['root'];
-
-        if ($root === null || $this->claimedByAnother($plugin, $root)) {
-            return;
-        }
-
-        $plugin->timestamps = false;
-        $plugin->forceFill(['zip_root' => $root])->saveQuietly();
-    }
-
-    private function claimedByAnother(?Plugin $plugin, string $root): bool
-    {
-        return Models::class('plugin')::query()
-            ->when($plugin !== null, fn ($query) => $query->whereKeyNot($plugin->getKey()))
-            ->where('zip_root', $root)
-            ->exists();
     }
 
     private function encapsulated(ReleaseInput $input): Encapsulated

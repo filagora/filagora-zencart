@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.14.11] - 2026-11-30
+
 ### Changed
 
 - A plugin is given its install folder (`zip_root`) when an encapsulated release of it goes live, no longer when one is uploaded. A plugin that is waiting for review or rejected no longer keeps a folder from another.

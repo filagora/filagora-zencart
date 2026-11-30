@@ -61,6 +61,7 @@ use Filagora\ZenCart\Models\PostAttachment;
 use Filagora\ZenCart\Models\Reaction;
 use Filagora\ZenCart\Models\Thread;
 use Filagora\ZenCart\Models\ZcVersion;
+use Filagora\ZenCart\Plugins\InstallFolders;
 use Filagora\ZenCart\Plugins\LegacyPluginIdentifiers;
 use Filagora\ZenCart\Plugins\StampManifestPluginId;
 use Filagora\ZenCart\Plugins\ZcVersionCompatibility;
@@ -247,6 +248,8 @@ class ZenCartServiceProvider extends ServiceProvider
         $this->callAfterResolving(ReleaseExtensions::class, fn (ReleaseExtensions $extensions) => $extensions->register($this->app->make(ZenCartReleaseExtension::class)));
 
         Event::listen(ReleasePublished::class, [StampManifestPluginId::class, 'handle']);
+
+        $this->app->booted(fn () => Models::class('release')::observe(InstallFolders::class));
     }
 
     /**

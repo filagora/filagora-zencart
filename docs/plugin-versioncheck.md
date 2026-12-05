@@ -1,4 +1,9 @@
-# Plugin version check
+---
+title: Plugin version check
+weight: 10
+description: How a deployed Zen Cart store asks for newer plugin versions, and how the plugin library and the cache answer it.
+doc_type: concept
+---
 
 The plugin version check is how a deployed Zen Cart store asks "is there a newer version of plugin N?". This profile answers it from the plugin library, and keeps the separate cache in front of stores up to date. The cache is a separate application with its own contract document; read both before changing either side.
 

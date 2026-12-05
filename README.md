@@ -165,6 +165,8 @@ differs. Publish it with `php artisan vendor:publish --tag=filagora-zencart-conf
 Extend through documented contracts, events and registries. Anything not documented
 is `@internal`.
 
+Step-by-step guides: [set up a site on the profile](docs/set-up-a-site-on-the-profile.md) and [teach the chat Zen Cart](docs/teach-the-chat-zen-cart.md).
+
 ## Testing
 
 ```bash

@@ -49,6 +49,7 @@ use Filagora\ZenCart\Ai\Usage\MembershipBillingAnchor;
 use Filagora\ZenCart\CacheSync\PushAllCommand;
 use Filagora\ZenCart\CacheSync\SyncObserver;
 use Filagora\ZenCart\Cms\BlockHeadings;
+use Filagora\ZenCart\Cms\BlockIconHelp;
 use Filagora\ZenCart\Cms\MembershipRule;
 use Filagora\ZenCart\Cms\NotVisitedDaysRule;
 use Filagora\ZenCart\Cms\SiteBlockTypes;
@@ -288,6 +289,7 @@ class ZenCartServiceProvider extends ServiceProvider
             }
 
             $registry->extend(BlockHeadings::apply(...));
+            $registry->extend(BlockIconHelp::apply(...));
         });
 
         $this->callAfterResolving(NavigationLinkTypes::class, SiteLinkTypes::register(...));

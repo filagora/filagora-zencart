@@ -5,6 +5,10 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Every icon class field says where the names come from (Font Awesome free icons). Needs filagora-cms 0.4.13.
+
 ## [0.14.13] - 2026-12-08
 
 ### Changed

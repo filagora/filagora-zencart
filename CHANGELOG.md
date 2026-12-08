@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.14.12] - 2026-12-08
+
 ### Added
 
 - Replacing the file of a live release writes the plugin id into the new archive's manifest. The upload checks for encapsulated archives apply to the new file too (needs filagora-plugins 0.6.4).

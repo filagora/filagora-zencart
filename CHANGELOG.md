@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.14.13] - 2026-12-08
+
 ### Changed
 
 - Every block form starts with Heading (h1), Sub-heading (h2) and Heading alignment. A type's `title` keeps its key and becomes the heading on the page heroes and the sub-heading everywhere else; the panels' `subtitle` is labelled Tagline. Needs filagora-cms 0.4.12.

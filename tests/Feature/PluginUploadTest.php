@@ -113,6 +113,28 @@ it('leaves the archive alone while the release waits for review, and stamps it o
         ->and($release->checksum_sha256)->toBe(hash_file('sha256', $path));
 });
 
+it('stamps the new archive when the file of a live release is replaced', function () {
+    $release = submitNew(uploader(), uploadInput(Zips::encapsulated('skynet_scanner'), '1.0.0', ['encapsulated' => 'yes']));
+    $moderator = grantKey(TestUser::make('Mo'), 'operator.plugin.moderate');
+
+    $replaced = app(Releases::class)->replaceFile($moderator, $release, Zips::upload(Zips::encapsulated('skynet_scanner')));
+    $path = archiveOf($replaced);
+
+    expect((new ManifestPluginId)->read($path))->toBe($replaced->plugin->id)
+        ->and($replaced->encapsulated)->toBe(Encapsulated::YES)
+        ->and($replaced->version_folder)->toBe('v1.0.0')
+        ->and($replaced->checksum_sha256)->toBe(hash_file('sha256', $path))
+        ->and($replaced->zip_size)->toBe(filesize($path));
+});
+
+it('refuses a replacement file whose version folder or install folder does not match', function () {
+    $release = submitNew(uploader(), uploadInput(Zips::encapsulated('skynet_scanner'), '1.0.0', ['encapsulated' => 'yes']));
+    $moderator = grantKey(TestUser::make('Mo'), 'operator.plugin.moderate');
+
+    expect(refusedWithDetail(fn () => app(Releases::class)->replaceFile($moderator, $release, Zips::upload(Zips::encapsulated('skynet_scanner', 'v2.0.0')))))->toContain('version folder')
+        ->and(refusedWithDetail(fn () => app(Releases::class)->replaceFile($moderator, $release, Zips::upload(Zips::encapsulated('other_folder')))))->toContain('install folder');
+});
+
 it('does not touch stored archives when stamping is switched off', function () {
     config(['filagora-zencart.plugins.stamp_manifest_id' => false]);
 

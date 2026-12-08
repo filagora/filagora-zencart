@@ -93,7 +93,9 @@ The site's operator entitlement behind each ability the other packages define.
 - **Extends the cms package**: declares `cms_pages.legacy_vbulletin_content_id` (unique) the same
   way; registers the site's twelve block types (`promo_hero`, `donation_hero`, `donation_method`,
   `services_hero`, `provider_grid`, `about_hero` and the `home_*` blocks) with their forms, and
-  the old `download_*` names as aliases (`download_hero` is `promo_hero`, and so on); registers
+  the old `download_*` names as aliases (`download_hero` is `promo_hero`, and so on); starts every
+  block form with `heading` / `subheading` (a type's own `title` is one of the two) and
+  `heading_align`; registers
   the menu link kinds `legal_page` (the page the `privacy_page` / `cookie_policy_page` settings
   name), `app_page` and `action` (logout), whose allowed references and route names are in
   `config/filagora-zencart.php` under `cms`; and maps `filagora.cms.manage` / `.preview` to

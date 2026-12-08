@@ -48,6 +48,7 @@ use Filagora\ZenCart\Ai\Search\PluginReleaseVectorIndex;
 use Filagora\ZenCart\Ai\Usage\MembershipBillingAnchor;
 use Filagora\ZenCart\CacheSync\PushAllCommand;
 use Filagora\ZenCart\CacheSync\SyncObserver;
+use Filagora\ZenCart\Cms\BlockBackground;
 use Filagora\ZenCart\Cms\BlockHeadings;
 use Filagora\ZenCart\Cms\BlockIconHelp;
 use Filagora\ZenCart\Cms\MembershipRule;
@@ -290,6 +291,7 @@ class ZenCartServiceProvider extends ServiceProvider
 
             $registry->extend(BlockHeadings::apply(...));
             $registry->extend(BlockIconHelp::apply(...));
+            $registry->extend(BlockBackground::apply(...));
         });
 
         $this->callAfterResolving(NavigationLinkTypes::class, SiteLinkTypes::register(...));

@@ -5,6 +5,10 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Every block form ends with a Background choice (As is, White, None), except the Call-to-action band, whose theme does that.
+
 ## [0.14.14] - 2026-12-08
 
 ### Changed

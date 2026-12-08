@@ -41,10 +41,10 @@ it('round-trips every site type: nothing stored is lost and a second pass change
 it('keeps the keys the live site stores', function () {
     expect(array_keys(blockTypes()->get('donation_method')->normalize([])))->toBe([
         'heading', 'title', 'heading_align', 'provider', 'eyebrow', 'body', 'cta_label', 'cta_url', 'note', 'tag', 'donate_button_id',
-        'amounts_heading', 'card_heading', 'amount_suffix', 'tag_label', 'item_name', 'amounts',
+        'amounts_heading', 'card_heading', 'amount_suffix', 'tag_label', 'item_name', 'amounts', 'background',
     ])->and(array_keys(blockTypes()->get('promo_hero')->normalize([])))->toBe([
         'title', 'subheading', 'heading_align', 'body', 'benefits', 'cta_label', 'cta_url', 'badge', 'meta_label', 'meta_value',
-        'meta_help_label', 'meta_help_url', 'secondary_link_label', 'secondary_link_url',
+        'meta_help_label', 'meta_help_url', 'secondary_link_label', 'secondary_link_url', 'background',
     ]);
 });
 

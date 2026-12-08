@@ -48,6 +48,7 @@ use Filagora\ZenCart\Ai\Search\PluginReleaseVectorIndex;
 use Filagora\ZenCart\Ai\Usage\MembershipBillingAnchor;
 use Filagora\ZenCart\CacheSync\PushAllCommand;
 use Filagora\ZenCart\CacheSync\SyncObserver;
+use Filagora\ZenCart\Cms\BlockHeadings;
 use Filagora\ZenCart\Cms\MembershipRule;
 use Filagora\ZenCart\Cms\NotVisitedDaysRule;
 use Filagora\ZenCart\Cms\SiteBlockTypes;
@@ -285,6 +286,8 @@ class ZenCartServiceProvider extends ServiceProvider
             foreach (SiteBlockTypes::ALIASES as $legacy => $canonical) {
                 $registry->alias($legacy, $canonical);
             }
+
+            $registry->extend(BlockHeadings::apply(...));
         });
 
         $this->callAfterResolving(NavigationLinkTypes::class, SiteLinkTypes::register(...));

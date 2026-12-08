@@ -31,6 +31,7 @@ use Filagora\Notifications\NotificationCategories;
 use Filagora\Plugins\Contracts\ApiFields;
 use Filagora\Plugins\Contracts\Compatibility;
 use Filagora\Plugins\Contracts\PluginIdentifiers;
+use Filagora\Plugins\Events\ReleaseFileReplaced;
 use Filagora\Plugins\Events\ReleasePublished;
 use Filagora\Plugins\Filament\ReleaseScreens;
 use Filagora\Plugins\Release\ReleaseExtensions;
@@ -248,6 +249,7 @@ class ZenCartServiceProvider extends ServiceProvider
         $this->callAfterResolving(ReleaseExtensions::class, fn (ReleaseExtensions $extensions) => $extensions->register($this->app->make(ZenCartReleaseExtension::class)));
 
         Event::listen(ReleasePublished::class, [StampManifestPluginId::class, 'handle']);
+        Event::listen(ReleaseFileReplaced::class, [StampManifestPluginId::class, 'handle']);
 
         $this->app->booted(fn () => Models::class('release')::observe(InstallFolders::class));
     }

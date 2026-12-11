@@ -6,6 +6,7 @@ All notable changes to this package are documented here. The format follows
 ## [Unreleased]
 
 ## [0.14.16] - 2026-12-11
+
 ### Changed
 
 - The Provider grid picks a provider's logo from the media library (with an upload beside it) instead of asking for an address. A logo saved earlier as an address keeps showing until a library image replaces it. Logo HTML is marked advanced, with a note to leave it blank to show the image.

@@ -110,8 +110,8 @@ final class SiteBlockTypes
                 Field::items('items', 'Providers', [
                     Field::text('name', 'Provider name'),
                     Field::url('url', 'URL'),
-                    Field::url('image_url', 'Logo URL'),
-                    Field::textarea('logo_html', 'Logo HTML', rows: 3),
+                    Field::media('Logo image', 'image_asset_id', 'image_url', help: 'Pick an image from the library or upload a new one. A logo saved earlier as an address keeps showing until you pick one.'),
+                    Field::textarea('logo_html', 'Logo HTML (advanced)', 'Only for a logo that is code, such as an SVG. Leave this blank to show the image above.', rows: 3),
                     Field::text('badge', 'Badge'),
                     Field::text('cta_label', 'Button label'),
                     Field::toggle('dark_logo_background', 'Dark logo background'),

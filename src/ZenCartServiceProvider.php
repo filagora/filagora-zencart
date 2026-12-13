@@ -232,11 +232,6 @@ class ZenCartServiceProvider extends ServiceProvider
                 ->formatStateUsing(fn ($state): string => $state instanceof Encapsulated ? $state->label() : (string) $state)
                 ->toggleable());
 
-            $screens->column('zencart.zc_versions', fn () => TextColumn::make('zcVersions.version')
-                ->label('Zen Cart versions')
-                ->badge()
-                ->toggleable());
-
             $screens->filter('zencart.encapsulated', fn () => SelectFilter::make('encapsulated')
                 ->label('Encapsulated')
                 ->options(collect(Encapsulated::cases())->mapWithKeys(fn (Encapsulated $case): array => [$case->value => $case->label()])->all()));

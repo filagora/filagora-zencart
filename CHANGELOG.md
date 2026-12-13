@@ -5,6 +5,10 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Removed
+
+- The Zen Cart versions column on the plugin release list, which made the table too wide. The Zen Cart version filter stays.
+
 ## [0.14.16] - 2026-12-11
 
 ### Changed

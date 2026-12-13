@@ -18,12 +18,14 @@ it('has list, create and edit pages for the versions', function () {
     expect(array_keys(ZcVersionResource::getPages()))->toBe(['index', 'create', 'edit']);
 });
 
-it('adds the encapsulated and Zen Cart version columns and filters to the plugin release list', function () {
+it('adds the encapsulated column, and the encapsulated and Zen Cart version filters, to the plugin release list', function () {
     $screens = app(ReleaseScreens::class);
 
     $columns = array_map(fn ($column) => $column->getName(), $screens->columns());
     $filters = array_map(fn ($filter) => $filter->getName(), $screens->filters());
 
-    expect($columns)->toContain('encapsulated', 'zcVersions.version')
+    expect($columns)->toContain('encapsulated')
+        // A release can work with many versions, which made the table too wide; the filter stays.
+        ->not->toContain('zcVersions.version')
         ->and($filters)->toContain('encapsulated', 'zc_version');
 });

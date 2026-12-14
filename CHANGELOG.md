@@ -5,6 +5,14 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The Promo hero has an Image field, picked from the media library or uploaded.
+
+### Changed
+
+- The Promo hero's Badge and Meta fields are named for what they show (button badge, checksum) and each says where it appears. Stored keys are unchanged.
+
 ## [0.14.17] - 2026-12-13
 
 ### Removed

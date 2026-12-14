@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Filagora\Cms\BlockTypes\BlockTypeRegistry;
+use Filagora\Cms\BlockTypes\Fields\Media;
 use Filagora\Cms\Navigation\NavigationLinkTypes;
 use Filagora\Core\Settings\SettingDefinition;
 use Filagora\Core\Settings\SettingsRegistry;
@@ -35,7 +36,11 @@ it('round-trips every site type: nothing stored is lost and a second pass change
     $once = $type->normalize($type->hydrate([]));
 
     expect($type->normalize($type->hydrate($once)))->toBe($once)
-        ->and(array_keys($once))->toBe(array_values(array_filter(array_map(fn ($f) => $f->key ?? null, $type->fields))));
+        // A picture field stores its library id, address and alt text.
+        ->and(array_keys($once))->toBe(array_values(array_filter(array_merge(...array_map(
+            fn ($f) => $f instanceof Media ? [$f->assetKey, $f->urlKey, $f->altKey] : [$f->key ?? null],
+            $type->fields,
+        )))));
 })->with(ZC_SITE_TYPES);
 
 it('keeps the keys the live site stores', function () {
@@ -44,7 +49,7 @@ it('keeps the keys the live site stores', function () {
         'amounts_heading', 'card_heading', 'amount_suffix', 'tag_label', 'item_name', 'amounts', 'background',
     ])->and(array_keys(blockTypes()->get('promo_hero')->normalize([])))->toBe([
         'title', 'subheading', 'heading_align', 'body', 'benefits', 'cta_label', 'cta_url', 'badge', 'meta_label', 'meta_value',
-        'meta_help_label', 'meta_help_url', 'secondary_link_label', 'secondary_link_url', 'background',
+        'meta_help_label', 'meta_help_url', 'secondary_link_label', 'secondary_link_url', 'image_asset_id', 'image_url', 'image_alt', 'background',
     ]);
 });
 

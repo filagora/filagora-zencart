@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.14.18] - 2026-12-14
+
 ### Added
 
 - The Promo hero has an Image field, picked from the media library or uploaded.

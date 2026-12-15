@@ -5,11 +5,17 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.14.19] - 2026-12-15
+
 ### Added
 
 - The Donation hero's side panel is editable: a Side heading, a Side icon class and a Side text (blank hides each). A block saved earlier keeps "Why It Matters", the heart and its line until it is edited.
 - The Services hero's back link has a Back link icon class (blank for none) and a Back link icon position (left or right of the label). A block saved earlier keeps the left arrow.
 - The Home hero has an Image field, picked from the media library or uploaded. Left blank, it shows the site's home picture.
+
+### Changed
+
+- Requires filagora-cms 0.4.18 (the page layout column), which the schema test now expects.
 
 ## [0.14.18] - 2026-12-14
 

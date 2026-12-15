@@ -151,3 +151,26 @@ it('resolves application pages only when allowed and routed, and the logout acti
     $this->actingAs(TestUser::make('Member'));
     expect($types->resolve('app_page', 'my_profile'))->toContain('/members/');
 });
+
+it('gives a donation or services hero saved before its new fields the wording and icons it always drew', function () {
+    expect(blockTypes()->get('donation_hero')->hydrate(['title' => 'Give']))->toMatchArray([
+        'aside_heading' => 'Why It Matters',
+        'aside_icon_class' => 'fa-solid fa-heart',
+        'aside_text' => 'Community support, documentation, and core development all benefit directly.',
+    ])->and(blockTypes()->get('services_hero')->hydrate(['title' => 'Services']))->toMatchArray([
+        'back_icon_class' => 'fa-solid fa-arrow-left',
+        'back_icon_position' => 'left',
+    ]);
+});
+
+it('keeps what an editor blanked on a hero to hide it', function () {
+    $donation = blockTypes()->get('donation_hero');
+    $blanked = $donation->normalize(['title' => 'Give', 'aside_heading' => '', 'aside_icon_class' => '', 'aside_text' => '']);
+
+    expect($blanked)->toMatchArray(['aside_heading' => '', 'aside_icon_class' => '', 'aside_text' => ''])
+        ->and($donation->hydrate($blanked))->toMatchArray(['aside_heading' => '', 'aside_icon_class' => '', 'aside_text' => '']);
+});
+
+it('lets the home hero carry its own picture', function () {
+    expect(array_keys(blockTypes()->get('home_hero')->normalize([])))->toContain('image_asset_id', 'image_url', 'image_alt');
+});

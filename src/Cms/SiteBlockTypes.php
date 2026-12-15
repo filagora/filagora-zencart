@@ -25,6 +25,8 @@ final class SiteBlockTypes
         'download_community' => 'icon_callout',
     ];
 
+    private const ICON_HELP = 'A Font Awesome free icon: find one at fontawesome.com/search and copy its two class names, for example fa-solid fa-heart.';
+
     private const DONATION_PROVIDERS = ['paypal' => 'PayPal', 'zelle' => 'Zelle', 'github' => 'GitHub Sponsors'];
 
     private const SURFACES = ['panel' => 'Panel', 'soft' => 'Soft'];
@@ -67,6 +69,12 @@ final class SiteBlockTypes
                 Field::text('title', 'Title'),
                 Field::markdown('body', 'Body'),
                 Field::markdown('note', 'Note'),
+                Field::text('aside_heading', 'Side heading', 'The small heading above the note. Leave blank to hide it.')
+                    ->withFallback(fn (array $data): string => 'Why It Matters'),
+                Field::text('aside_icon_class', 'Side icon class', self::ICON_HELP.' Leave blank to show no icon.')
+                    ->withFallback(fn (array $data): string => 'fa-solid fa-heart'),
+                Field::text('aside_text', 'Side text', 'The line beside the icon. Leave blank to hide it.')
+                    ->withFallback(fn (array $data): string => 'Community support, documentation, and core development all benefit directly.'),
             ]),
 
             new BlockType('donation_method', 'Donation method', fields: [
@@ -101,6 +109,9 @@ final class SiteBlockTypes
                 Field::markdown('body', 'Body'),
                 Field::text('back_label', 'Back link label'),
                 Field::url('back_url', 'Back link URL'),
+                Field::text('back_icon_class', 'Back link icon class', self::ICON_HELP.' Leave blank to show no icon.')
+                    ->withFallback(fn (array $data): string => 'fa-solid fa-arrow-left'),
+                Field::select('back_icon_position', 'Back link icon position', ['left' => 'Left of the label', 'right' => 'Right of the label'], 'left'),
             ]),
 
             new BlockType('provider_grid', 'Provider grid', fields: [
@@ -137,6 +148,7 @@ final class SiteBlockTypes
                 ], titleKey: 'label'),
                 ...$cta('primary', 'Primary button'),
                 ...$cta('secondary', 'Secondary button'),
+                Field::media('Image', 'image_asset_id', 'image_url', 'image_alt', help: 'The picture beside the text. Leave this blank to show the site\'s home picture.'),
             ]),
 
             new BlockType('home_value_grid', 'Home value grid', fields: [

@@ -188,7 +188,7 @@ final class SiteBlockTypes
             ]),
 
             new BlockType('home_feature_columns', 'Home feature columns', fields: [
-                Field::select('surface', 'Surface', ['panel' => 'Panel', 'panel_strong' => 'Panel strong'], 'panel'),
+                Field::select('surface', 'Background', ['panel' => 'Standard (beige)', 'panel_strong' => 'Light (paler, with darker text)'], 'panel', 'The colour behind the whole block. Use Standard and Light on neighbouring blocks to tell them apart.'),
                 Field::text('eyebrow', 'Eyebrow'),
                 Field::text('title', 'Title'),
                 Field::markdown('body', 'Body'),

@@ -5,6 +5,10 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Home feature columns: the Surface choice is now "Background", with the choices "Standard (beige)" and "Light (paler, with darker text)" and a hint. The stored values (`panel`, `panel_strong`) are unchanged.
+
 ## [0.14.19] - 2026-12-15
 
 ### Added

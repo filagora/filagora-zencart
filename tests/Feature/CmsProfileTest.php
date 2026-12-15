@@ -171,6 +171,15 @@ it('keeps what an editor blanked on a hero to hide it', function () {
         ->and($donation->hydrate($blanked))->toMatchArray(['aside_heading' => '', 'aside_icon_class' => '', 'aside_text' => '']);
 });
 
+it('names the home feature columns background by how it looks, keeping the stored values', function () {
+    $field = collect(blockTypes()->get('home_feature_columns')->fields)->first(fn ($f) => $f->key === 'surface');
+
+    expect(array_keys($field->options))->toBe(['panel', 'panel_strong'])
+        ->and($field->label)->toBe('Background')
+        ->and(array_values($field->options))->toBe(['Standard (beige)', 'Light (paler, with darker text)'])
+        ->and($field->help)->not->toBeNull();
+});
+
 it('lets the home hero carry its own picture', function () {
     expect(array_keys(blockTypes()->get('home_hero')->normalize([])))->toContain('image_asset_id', 'image_url', 'image_alt');
 });

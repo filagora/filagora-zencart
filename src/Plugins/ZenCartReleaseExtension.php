@@ -24,12 +24,13 @@ use Filagora\ZenCart\Models\ZcVersion;
  */
 final class ZenCartReleaseExtension implements ReleaseExtension
 {
-    public function __construct(private readonly ZipInspector $zip, private readonly InstallFolders $folders) {}
+    public function __construct(private readonly ZipInspector $zip, private readonly InstallFolders $folders, private readonly PhpSyntaxCheck $syntax) {}
 
     public function prepare(?Plugin $plugin, ReleaseInput $input, string $canonicalVersion): array
     {
         $encapsulated = $this->encapsulated($input);
         $this->assertVersionsExist($this->zcVersionIds($input));
+        $this->assertPhpParses($input);
 
         if ($encapsulated !== Encapsulated::YES) {
             return ['encapsulated' => $encapsulated, 'version_folder' => null];
@@ -80,6 +81,31 @@ final class ZenCartReleaseExtension implements ReleaseExtension
         $value = $value instanceof Encapsulated ? $value : Encapsulated::tryFrom((string) $value);
 
         return $value ?? throw $this->refuse('Say whether the archive is encapsulated: yes, no or unknown.');
+    }
+
+    /**
+     * Refuse an archive with a PHP file that does not parse, naming the first few so the author can
+     * fix them. `plugins.refuse_php_syntax_errors` switches it off.
+     */
+    private function assertPhpParses(ReleaseInput $input): void
+    {
+        if (! config('filagora-zencart.plugins.refuse_php_syntax_errors', true)) {
+            return;
+        }
+
+        $errors = $this->syntax->errorsIn($input->file->getRealPath() ?: $input->file->getPathname());
+
+        if ($errors === []) {
+            return;
+        }
+
+        $listed = array_map(
+            fn (array $error): string => $error['file'].' line '.$error['line'].': '.mb_strimwidth($error['message'], 0, 160, '…'),
+            array_slice($errors, 0, 3),
+        );
+        $more = count($errors) > 3 ? ' and '.(count($errors) - 3).' more' : '';
+
+        throw $this->refuse('The archive has PHP files that do not parse (php -l fails): '.implode('; ', $listed).$more.'. Fix them and upload again.');
     }
 
     /**

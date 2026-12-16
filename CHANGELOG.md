@@ -5,6 +5,10 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A plugin upload with a PHP file that does not parse (what `php -l` reports) is refused, naming the first files and lines, instead of being accepted for someone to install. The files are read from the archive and parsed, never run. `plugins.refuse_php_syntax_errors` (on by default) switches it off.
+
 ## [0.14.20] - 2026-12-15
 
 ### Changed

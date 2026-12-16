@@ -274,3 +274,43 @@ it('does not give a plugin an install folder that another live plugin took while
 
     expect($release->plugin->refresh()->zip_root)->toBeNull();
 });
+
+it('refuses an upload with a PHP file that does not parse, naming the file and line', function () {
+    $broken = "<?php\n\$a = 1;\n\$b = '1/4' ' : ' . \"x\";\n";
+
+    $detail = refusedWithDetail(fn () => submitNew(uploader(), uploadInput(['includes/classes/scale.php' => $broken, 'readme.txt' => 'hello'])));
+
+    expect($detail)->toContain('do not parse')
+        ->and($detail)->toContain('includes/classes/scale.php line 3')
+        ->and(Plugin::count())->toBe(0);
+});
+
+it('accepts valid PHP, other file types that only look broken, and files too big to check', function () {
+    $valid = "<?php\nnamespace A;\nfinal class B { public function c(): string { return \"x\"; } }\n";
+    $input = uploadInput([
+        'includes/classes/b.php' => $valid,
+        'readme.txt' => '<?php this is only text',
+        'docs/example.md' => "```php\n\$a = ;\n```",
+        'zc_plugins/x/v1/manifest.php' => "<?php\nreturn ['pluginVersion' => 'v1'];\n",
+    ]);
+
+    expect(submitNew(uploader(), $input)->status)->toBe(PluginStatus::ACTIVE);
+});
+
+it('lists the first broken files and counts the rest', function () {
+    $entries = [];
+
+    foreach (range(1, 5) as $i) {
+        $entries["file{$i}.php"] = "<?php\n\$x = ;\n";
+    }
+
+    $detail = refusedWithDetail(fn () => submitNew(uploader(), uploadInput($entries)));
+
+    expect($detail)->toContain('file1.php line 2')->toContain('file3.php line 2')->not->toContain('file4.php')->toContain('and 2 more');
+});
+
+it('lets a broken PHP file through when the check is switched off', function () {
+    config(['filagora-zencart.plugins.refuse_php_syntax_errors' => false]);
+
+    expect(submitNew(uploader(), uploadInput(['broken.php' => "<?php\n\$x = ;\n"]))->status)->toBe(PluginStatus::ACTIVE);
+});

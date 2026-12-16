@@ -161,11 +161,14 @@ return [
     |
     | `stamp_manifest_id`: write a plugin's id into the manifest of a release's stored archive when
     | the release goes live, so a cart reads the number the version check knows. Switch off to
-    | leave stored archives untouched.
+    | leave stored archives untouched. `refuse_php_syntax_errors`: refuse an upload that holds a PHP
+    | file that does not parse (what `php -l` reports), naming the files; the file is read from the
+    | archive and parsed, never run.
     |
     */
     'plugins' => [
         'stamp_manifest_id' => true,
+        'refuse_php_syntax_errors' => true,
     ],
 
     /*

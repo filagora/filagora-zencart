@@ -5,6 +5,10 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The Promo hero block has an Eyebrow field, as the Home hero does.
+
 ## [0.14.21] - 2026-12-16
 
 ### Added

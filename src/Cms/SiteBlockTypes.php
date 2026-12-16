@@ -50,6 +50,7 @@ final class SiteBlockTypes
 
         return [
             new BlockType('promo_hero', 'Promo hero', fields: [
+                Field::text('eyebrow', 'Eyebrow'),
                 Field::text('title', 'Title'),
                 Field::markdown('body', 'Body'),
                 Field::strings('benefits', 'Benefits', itemLabel: 'Benefit'),

@@ -175,7 +175,7 @@ it('names the home feature columns background by how it looks, keeping the store
     $field = collect(blockTypes()->get('home_feature_columns')->fields)->first(fn ($f) => $f->key === 'surface');
 
     expect(array_keys($field->options))->toBe(['panel', 'panel_strong'])
-        ->and($field->label)->toBe('Background')
+        ->and($field->label)->toBe('Panel color')
         ->and(array_values($field->options))->toBe(['Standard (beige)', 'Light (paler, with darker text)'])
         ->and($field->help)->not->toBeNull();
 });

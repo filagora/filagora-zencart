@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.14.23] - 2026-12-29
+
 ### Changed
 
 - The Home feature columns block's own colour choice is labelled "Panel color", not "Background", so it is not mistaken for the Background field every block has (White, None). The stored values are unchanged.

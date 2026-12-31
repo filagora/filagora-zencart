@@ -14,6 +14,10 @@ use Illuminate\Support\Facades\DB;
  * dependency order, rather than package by package.
  */
 
+// Production's posts_author_visible_count_idx already ends with thread_id (checked 2026-12-31), so the
+// live-site stack is built with it widened. Its down() alters posts, which fails when the tables are
+// already gone; dropping the tables removes the index, so stackDown() leaves it out.
+const STACK_FORUMS_INDEX_MIGRATION = '2026_12_28_000000_add_thread_id_to_posts_author_visible_count_index';
 const STACK_FORUMS_MIGRATIONS = [
     '2026_10_11_000000_create_filagora_forum_tables',
     '2026_10_14_000000_create_filagora_announcement_tables',
@@ -25,6 +29,7 @@ const STACK_FORUMS_MIGRATIONS = [
     '2026_10_16_200000_create_filagora_attachment_table',
     '2026_11_04_000000_add_noindex_to_forums_table',
     '2026_11_04_100000_create_filagora_forum_subscription_table',
+    STACK_FORUMS_INDEX_MIGRATION,
 ];
 const STACK_ATTACHMENT_MIGRATION = '2026_10_16_200000_create_filagora_attachment_table';
 const STACK_MESSAGES_MIGRATION = '2026_10_15_000000_create_filagora_message_tables';
@@ -105,6 +110,10 @@ function stackDown(): void
     stackMessagesMigration()->down();
 
     foreach (array_reverse(STACK_FORUMS_MIGRATIONS) as $name) {
+        if ($name === STACK_FORUMS_INDEX_MIGRATION) {
+            continue;
+        }
+
         stackForumsMigration($name)->down();
     }
 }

@@ -6,6 +6,7 @@ All notable changes to this package are documented here. The format follows
 ## [Unreleased]
 
 ## [0.14.24] - 2026-12-31
+
 ### Changed
 
 - The Home feature columns block's colour choice is labelled "Panel colour", matching the "colour" spelling used in the rest of the site. The stored values are unchanged.
